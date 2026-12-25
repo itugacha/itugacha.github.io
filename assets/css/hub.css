@@ -679,3 +679,20 @@
     flex: 1 1 auto;
   }
 }
+
+
+.tier-note {
+  margin: 0 0 10px;
+  color: #e8f2ff;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.tier-note-sub {
+  margin-top: -4px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 400;
+}
