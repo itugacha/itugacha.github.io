@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vajency.github.io/sitemap.xml
+Sitemap: https://itugacha.github.io/sitemap.xml
