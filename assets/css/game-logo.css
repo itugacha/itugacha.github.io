@@ -60,7 +60,8 @@
 
 @media (max-width: 660px) {
   .hub-pick-e7 {
-    padding-left: 92px;
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
   .hub-pick-logo {
