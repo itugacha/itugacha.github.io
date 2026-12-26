@@ -562,3 +562,11 @@
     ensureRender().catch(function () {});
   }, 40);
 })();
+
+/* hidden page view counter (not shown on the page) */
+(function () {
+  var parts = window.location.pathname.split("/").filter(Boolean);
+  var key = parts.length ? parts[0] : "home";
+  if (["home", "pc-macro", "android-macro", "card-maker"].indexOf(key) === -1) return;
+  fetch("https://abacus.jasoncameron.dev/hit/itugacha/" + key, { keepalive: true }).catch(function () {});
+})();
