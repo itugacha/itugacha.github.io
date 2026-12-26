@@ -20,23 +20,22 @@
   panel.hidden = false;
   pickE7.setAttribute("aria-expanded", "true");
 
+  var e7Slot = pickE7.closest(".hub-pick-slot");
+
+  function setE7On(on) {
+    if (e7Slot) e7Slot.classList.toggle("is-on", on);
+  }
+
   pickE7.addEventListener("click", function () {
-    var open = panel.hidden;
-    panel.hidden = !open;
-    pickE7.setAttribute("aria-expanded", open ? "true" : "false");
+    panel.hidden = false;
+    pickE7.setAttribute("aria-expanded", "true");
+    setE7On(true);
     say("");
-    if (!open && tileTools && tools) {
-      tools.hidden = true;
-      tileTools.setAttribute("aria-expanded", "false");
-    }
-    if (!open && tileTier && tier) {
-      tier.hidden = true;
-      tileTier.setAttribute("aria-expanded", "false");
-    }
   });
 
   if (pickOther) {
     pickOther.addEventListener("click", function () {
+      setE7On(false);
       say(pickOther.getAttribute("data-soon") + " are coming soon");
     });
   }
