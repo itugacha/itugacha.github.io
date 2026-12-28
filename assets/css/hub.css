@@ -696,3 +696,10 @@
   font-size: 0.68rem;
   font-weight: 400;
 }
+
+.hub-games {
+  display: grid;
+  grid-template-columns: minmax(0, 440px);
+  gap: 16px;
+  align-items: stretch;
+}
