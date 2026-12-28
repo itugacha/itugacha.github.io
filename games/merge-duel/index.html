@@ -2318,7 +2318,7 @@ body:has(#title:not([hidden])) #ov{background:#140c2a}
 /* keep AUTO in the arena's top-right corner so it never covers the rival's name */
 {const b=$('auto'),place=()=>{const r=$('arena').getBoundingClientRect();if(r.width){b.style.setProperty('top',r.top+6+'px','important');b.style.setProperty('right',innerWidth-r.right+6+'px','important')}};
 addEventListener('resize',place);setInterval(place,300)}
-</script></body></html>
+</script><script>/* hidden page view counter (not shown on the page) */(function(){fetch("https://abacus.jasoncameron.dev/hit/itugacha/merge-duel",{keepalive:true}).catch(function(){});})();</script></body></html>
 <!-- HANDOFF NOTES
 Save (localStorage 'mergeDuel.save.v1'): {v:1, cleared:{1,2}, inventory:[], equipped:{sword,helm,chest,necklace,ring,boots}, coins, gems, rate}.
   ATK is 20, or 25 with the sword; it scales Kaia's damage numbers only. Home scene is drawn in drawHub(); icons are the 9x9 GLYPH maps.
