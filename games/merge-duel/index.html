@@ -1229,7 +1229,7 @@ document.querySelector('[data-icon=Gear]').onclick=()=>hero();
 
 /* meters and intent */
 const meters=document.createElement('div');meters.id='meters';$('chips').before(meters);
-setInterval(()=>{const on=state=='play';document.body.classList.toggle('playing',on);meters.hidden=!on;meters.style.display=on?'':'none';if(!on)return;
+setInterval(()=>{const on=state=='play';layout();meters.hidden=!on;meters.style.display=on?'':'none';if(!on)return;
  const m=(n,v,max,c)=>`<div style="--v:${Math.min(100,v/max*100)}%;--c:${c}">${n} ${Math.floor(v)}</div>`;
  meters.innerHTML=m('Shield',guard,200,'#23718f')+m('Rival shield',ward,300,'#8a2f4a');
  $('intent').textContent='Next: '+Sab.peek()[0]+(Combat.threat?' NOW':'')},200);
@@ -2124,7 +2124,7 @@ function compose(name,i,armed,L){
  const all=g.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=0,y1=0;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(all[(y*W+x)*4+3]){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
  const[cut,cg]=canvas(x1-x0+1,y1-y0+1);cg.drawImage(out,x0,y0,cut.width,cut.height,0,0,cut.width,cut.height);cut.complete=true;if(elite.length)cut.elite=elite.map(([x,y])=>[x-x0,y-y0]);
- IMG[name]=cut;ART[name]=[ART[name]?.[0],BA[i][1]+PAD-x0,BA[i][2]+PAD-y0,BA[i][3]]}
+ IMG[name]=cut;ART[name]=[ART[name]?.[0],art[1]+PAD-x0,art[2]+PAD-y0,art[3]]}
 function apply(){
  if([...Object.values(BK),...Object.values(KB)].some(i=>!i.complete||!i.width))return;
  const L=loadout(),icons=Object.values(L).filter(Boolean).map(gimg);
@@ -2180,11 +2180,11 @@ for(let i=0;i<15;i++)if(IMG['Z'+i]){IMG['T8_'+i]=IMG['Z'+i];ART['T8_'+i]=ART['Z'
 FOES[109]={...FOES[15],id:'T8_'};TALK[109]=TALK[15];
 {const f0=floorInfo;floorInfo=n=>{const f=f0(n);if(f.foe==15)f.foe=109;return f}}
 /* big blocks and one small palette per enemy (shared by all frames, so colours never flicker) */
-const PAL={};window.BLOCK=3;
+const PAL={};window.BLOCK=2;
 const shrink=(im,q)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*q));c.height=Math.max(1,Math.round(im.height*q));const g=c.getContext('2d');g.imageSmoothingQuality='medium';g.drawImage(im,0,0,c.width,c.height);return c};
 const near=(pal,r,gr,b)=>{let best,m=1e9;for(const c of pal){const d=2*(c[0]-r)**2+4*(c[1]-gr)**2+3*(c[2]-b)**2;if(d<m){m=d;best=c}}return best};
 function palette(c){const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=[];for(let i=0;i<p.length;i+=4)if(p[i+3]>128)s.push([p[i],p[i+1],p[i+2]]);
- s.sort((a,b)=>a[0]*3+a[1]*6+a[2]-b[0]*3-b[1]*6-b[2]);let pal=[...Array(11).keys()].map(i=>s[(i+.5)*s.length/11|0]);
+ s.sort((a,b)=>a[0]*3+a[1]*6+a[2]-b[0]*3-b[1]*6-b[2]);let pal=[...Array(18).keys()].map(i=>s[(i+.5)*s.length/18|0]);
  for(let n=0;n<8;n++){const sum=new Map(pal.map(c=>[c,[0,0,0,0]]));for(const v of s){const t=sum.get(near(pal,...v));t[0]+=v[0];t[1]+=v[1];t[2]+=v[2];t[3]++}pal=[...sum].map(([c,t])=>t[3]?[t[0]/t[3]|0,t[1]/t[3]|0,t[2]/t[3]|0]:c)}return pal.map(c=>c.map(v=>Math.min(255,v*1.18+6|0)))}
 function chunky(im,q,pal){const c=shrink(im,q),g=c.getContext('2d'),W=c.width,d=g.getImageData(0,0,W,c.height),p=d.data;
  for(let i=0;i<p.length;i+=4){p[i+3]=p[i+3]>120?255:0;if(p[i+3])p.set(near(pal,p[i],p[i+1],p[i+2]),i)}
@@ -2318,7 +2318,70 @@ body:has(#title:not([hidden])) #ov{background:#140c2a}
 /* keep AUTO in the arena's top-right corner so it never covers the rival's name */
 {const b=$('auto'),place=()=>{const r=$('arena').getBoundingClientRect();if(r.width){b.style.setProperty('top',r.top+6+'px','important');b.style.setProperty('right',innerWidth-r.right+6+'px','important')}};
 addEventListener('resize',place);setInterval(place,300)}
-</script><script>/* hidden page view counter (not shown on the page) */(function(){fetch("https://abacus.jasoncameron.dev/hit/itugacha/merge-duel",{keepalive:true}).catch(function(){});})();</script></body></html>
+</script><script>
+/* ===== HAND-PIXELLED TILES: 12x12 gems (a light, b mid, c shade, w glint) ===== */
+{const art=[
+ ['#ff9a5a','#f2404f','#9c1f45',['.....b......','.....bb.....','....abb..b..','..b.abbb.b..','..bbabbbbb..','.abbbaabbbc.','.abbaaaabbc.','abbaawwaabcc','abbaawwaabcc','.bbbaaaabcc.','..cbbbbbcc..','....cccc....']],
+ ['#8fe4ff','#2f9df0','#2350a8',['.....bb.....','.....ab.....','....aabb....','....abbb....','...awbbbb...','..awabbbbc..','..awbbbbbc..','.aabbbbbbcc.','.abbbbbbbcc.','.abbbbbbccc.','..bbbbbccc..','....cccc....']],
+ ['#b8f56a','#3fcf5c','#1d7a58',['........aabb','.....aaaabbc','...aaaabbcbc','..aaabbbcbbc','.aawabbcbbbc','.awabbcbbbc.','aaabbcbbbbc.','aabbcbbbbcc.','abbcbbbbcc..','.bcbbbccc...','.c.ccc......','c...........']],
+ ['#fff29a','#ffc62e','#c2701f',['......aaab..','.....awbbc..','....awbbc...','...awbbc....','..awbbbbbbc.','..aaaabbbc..','.....abbc...','....abbc....','...abbc.....','...abc......','..abc.......','..c.........']],
+ ['#e9b8ff','#b45cf5','#5f2aa0',['.....aa.....','.....ab.....','....aabb....','aaaaabbbbbbb','.aaawabbbbc.','..aawwbbbc..','...abbbbc...','...abbbbc...','..abbccbbc..','..abc..cbc..','.abc....cbc.','.c........c.']],
+ ['#c9c6d6','#8d8a9c','#54506a',['............','....aaaa....','..aawabbb...','.aawabbbbb..','.awabbbcbbb.','aaabbbbcbbbc','aabbccbbbbcc','abbbbbcbbbcc','abcbbbbbbccc','.bbbbbbccccc','..ccccccccc.','............']]];
+const INK='#140b26',make=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');fn(g,(col,x,y,a,b)=>{g.fillStyle=col;g.fillRect(x,y,a,b)});return c};
+const GEM=art.map(([a,b,c,rows])=>make(42,45,(g,R)=>{const on=(x,y)=>rows[y]&&rows[y][x]&&rows[y][x]!='.';
+ for(let y=-1;y<=12;y++)for(let x=-1;x<=12;x++)if(on(x,y)||on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1))R(INK,(x+1)*3,(y+1)*3,3,3);
+ rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!='.')R({a,b,c,w:'#fffbea'}[ch],(x+1)*3,(y+1)*3,3,3)}))}));
+/* carved slabs: chipped corners, lit top lip, shaded base, a few grain pixels */
+const slab=make(336,336,(g,R)=>{for(let r=0;r<7;r++)for(let c=0;c<7;c++){const x=c*48,y=r*48,o=(r+c)%2;
+ R('#160d2e',x,y,48,48);R(o?'#3b2a78':'#322369',x+3,y+2,42,44);R(o?'#3b2a78':'#322369',x+2,y+3,44,42);
+ R('#5a46a0',x+4,y+2,40,2);R('#4b398c',x+2,y+4,2,38);R('#221650',x+4,y+42,40,4);R('#271a58',x+44,y+4,2,38);
+ R(o?'#342470':'#2b1e5e',x+7,y+7,34,32);
+ for(let i=0;i<5;i++){const n=(r*31+c*17+i*13)%29,m=(r*7+c*23+i*11)%27;R(i%2?'#48368a':'#241853',x+8+n,y+8+m,i<2?4:2,2)}
+ R('#6d58b8',x+5,y+5,2,2);R('#1c1142',x+41,y+40,2,2)}});
+icon=(t,x,y)=>{B.fillStyle='#0d072299';B.fillRect(x+4,y+32,24,4);B.drawImage(GEM[t],Math.round(x-5),Math.round(y-6))};
+const base=drawBoard;drawBoard=dt=>{const fill=B.fillRect;let skip=7*7*4;
+ /* the old flat backdrop is the first 196 fills: draw the slabs in its place */
+ B.fillRect=function(...a){if(skip>0){if(--skip==0){B.fillRect=fill;B.drawImage(slab,0,0)}return}fill.apply(B,a)};
+ try{base(dt)}finally{B.fillRect=fill}}}
+/* ===== ONE BATTLE LAYOUT from first frame to result, never the old one ===== */
+function layout(){const live=state=='play'||state=='fight'||state=='over';document.body.classList.toggle('playing',live);document.body.classList.toggle('ending',live&&state!='play')}
+{const c=document.createElement('style');c.textContent=`body.ending #meters,body.ending #skills,body.ending #skills[hidden],body.ending #chips,body.ending #items,body.ending #auto{visibility:hidden!important}
+body.ending #meters{display:grid!important}body.ending #app>#skills{display:flex!important}
+#turn{position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(180deg,#0000 0 9px,#cfc2ff38 9px 11px,#0000 11px 23px),linear-gradient(90deg,#0000,#140b26e6 30% 70%,#0000);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}`;document.head.append(c);
+ const st=start;start=(...a)=>{const r=st(...a);layout();return r}}
+/* ===== HEAD TURN: watches the screen itself, so delayed openings turn too ===== */
+{let dir=1,last=1,clicked=0,prev='';const IDS=['ov','full','side2','amap','tpop','title','app','hub'];
+const shown=()=>IDS.map(i=>document.getElementById(i)).filter(e=>e&&!e.hidden&&e.getClientRects().length&&getComputedStyle(e).visibility!='hidden');
+const sig=()=>shown().map(e=>e.id+(e.querySelector('h2')?.textContent||'')).join('|');
+addEventListener('click',e=>{const b=e.target.closest?.('button');if(!b)return;const r=b.getBoundingClientRect(),back=/back|close|home|return/i.test(b.textContent);
+ dir=back?-last:r.left+r.width/2<innerWidth/2?-1:1;if(!back)last=dir;clicked=performance.now()},true);
+const turn=()=>{const el=shown()[0];if(!el||HX().turn===0)return;
+ el.animate([{translate:dir*45+'% 0',scale:'1.15 1',filter:'blur(14px)'},{translate:dir*10+'% 0',scale:'1.04 1',filter:'blur(5px)',offset:.55},{translate:'0 0',scale:'1 1',filter:'blur(0px)'}],{duration:420,easing:'cubic-bezier(.2,.75,.25,1)'});
+ const v=document.createElement('div');v.id='turn';document.body.append(v);v.animate([{translate:'0 0',opacity:1},{translate:-dir*110+'% 0',opacity:.2}],{duration:380,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>v.remove()};
+(function watch(now){const k=sig();if(k!==prev){if(prev&&now-clicked<4000){clicked=0;turn()}prev=k}requestAnimationFrame(watch)})(0);
+const se=settings;settings=()=>{se();const b=document.createElement('button');b.className='alt';b.textContent='Screen turn: '+(HX().turn!==0?'on':'off');b.onclick=()=>{HX().turn=HX().turn!==0?0:1;persist();settings()};ov.querySelector('.card').append(b)}}
+/* ===== MATCH EFFECTS: shards, ring, line beam, combo call, victory confetti ===== */
+{const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8';document.body.append(c);const g=c.getContext('2d');
+let P=[],was='';const add=o=>{if(P.length<260)P.push({t:0,vx:0,vy:0,fall:0,...o})};
+const shards=(x,y,col,n,v)=>{for(let i=0;i<n;i++){const a=Math.random()*6.28,q=v*(.4+Math.random());add({k:'s',x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q-60,fall:420,col:i%4?col:'#fffbea',s:3+rnd(4),life:.5+Math.random()*.3})}};
+const m0=Combat.match;Combat.match=(keys,gain,combo,big)=>{const R=runs(),b=bc.getBoundingClientRect(),u=b.width/7;
+ for(const run of R){const col=ICONS[grid[run[0][0]][run[0][1]].t][0],pt=([r,q])=>[b.left+(q+.5)*u,b.top+(r+.5)*u];
+  run.forEach(k=>shards(...pt(k),col,6,110));const[x,y]=pt(run[run.length>>1]);add({k:'r',x,y,col,s:u*(run.length>3?2.2:1.3),life:.35});
+  if(run.length>3){const[x0,y0]=pt(run[0]),[x1]=pt(run[run.length-1]),flat=Math.abs(x1-x0)>1;add({k:'b',x:flat?b.left:x0-u*.3,y:flat?y0-u*.3:b.top,w:flat?b.width:u*.6,h:flat?u*.6:b.height,col,life:.3})}}
+ if(combo>1)add({k:'t',x:b.left+b.width/2,y:b.top+u,vy:-35,text:'COMBO x'+combo,col:'#ffd23a',s:13+Math.min(combo,5)*2,life:.8});
+ return m0.call(Combat,keys,gain,combo,big)};
+let prevT=performance.now();(function tick(now){const d=Math.min(.05,(now-prevT)/1000);prevT=now;
+ if(c.width!=innerWidth||c.height!=innerHeight){c.width=innerWidth;c.height=innerHeight}
+ if(state!==was){if(state=='over'&&result>0)for(let i=0;i<90;i++)add({k:'s',x:rnd(innerWidth),y:-rnd(220),vx:rnd(60)-30,vy:90+rnd(110),fall:60,col:['#ffd23a','#ff4d5e','#4ee06a','#35b7ff','#c77dff'][i%5],s:5+rnd(4),life:2.6});was=state}
+ g.clearRect(0,0,c.width,c.height);P=P.filter(p=>(p.t+=d)<p.life);
+ for(const p of P){const k=p.t/p.life;p.vy+=p.fall*d;p.x+=p.vx*d;p.y+=p.vy*d;g.globalAlpha=1-k*k;g.fillStyle=g.strokeStyle=p.col;
+  if(p.k=='s')g.fillRect(p.x|0,p.y|0,p.s,p.s);
+  else if(p.k=='r'){const r=p.s*(.3+k*.8);g.lineWidth=4*(1-k)+1;g.strokeRect(p.x-r/2,p.y-r/2,r,r)}
+  else if(p.k=='b'){g.globalAlpha=.7*(1-k);g.fillRect(p.x,p.y,p.w,p.h)}
+  else{g.font=p.s+"px 'Press Start 2P',monospace";g.textAlign='center';g.lineWidth=5;g.strokeStyle='#140b26';g.strokeText(p.text,p.x,p.y);g.fillText(p.text,p.x,p.y)}}
+ g.globalAlpha=1;requestAnimationFrame(tick)})(prevT)}
+</script>
+<script>/* hidden page view counter (not shown on the page) */(function(){fetch("https://abacus.jasoncameron.dev/hit/itugacha/merge-duel",{keepalive:true}).catch(function(){});})();</script></body></html>
 <!-- HANDOFF NOTES
 Save (localStorage 'mergeDuel.save.v1'): {v:1, cleared:{1,2}, inventory:[], equipped:{sword,helm,chest,necklace,ring,boots}, coins, gems, rate}.
   ATK is 20, or 25 with the sword; it scales Kaia's damage numbers only. Home scene is drawn in drawHub(); icons are the 9x9 GLYPH maps.
