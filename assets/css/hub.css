@@ -742,9 +742,10 @@
 }
 
 .pixel-duel .pixel-duel-icon svg {
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   image-rendering: pixelated;
+  filter: drop-shadow(0 0 4px rgba(186, 244, 255, 0.75));
   animation: pixel-duel-hue 4s linear infinite;
 }
 
