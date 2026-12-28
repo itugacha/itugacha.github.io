@@ -6,6 +6,7 @@
   var pickE7 = document.getElementById("pick-e7");
   var panel = document.getElementById("hub-e7");
   var pickOther = document.getElementById("pick-other");
+  var otherPanel = document.getElementById("hub-other");
   var tileTools = document.getElementById("tile-tools");
   var tools = document.getElementById("hub-tools");
   var msg = document.getElementById("hub-msg");
@@ -26,17 +27,28 @@
     if (e7Slot) e7Slot.classList.toggle("is-on", on);
   }
 
+  function setE7Panel(open) {
+    panel.hidden = !open;
+    pickE7.setAttribute("aria-expanded", open ? "true" : "false");
+    setE7On(open);
+    if (open && otherPanel) {
+      otherPanel.hidden = true;
+      if (pickOther) pickOther.setAttribute("aria-expanded", "false");
+    }
+  }
+
   pickE7.addEventListener("click", function () {
-    panel.hidden = false;
-    pickE7.setAttribute("aria-expanded", "true");
-    setE7On(true);
+    setE7Panel(true);
     say("");
   });
 
-  if (pickOther) {
+  if (pickOther && otherPanel) {
     pickOther.addEventListener("click", function () {
-      setE7On(false);
-      say(pickOther.getAttribute("data-soon") + " are coming soon");
+      var open = otherPanel.hidden;
+      setE7Panel(!open);
+      otherPanel.hidden = !open;
+      pickOther.setAttribute("aria-expanded", open ? "true" : "false");
+      say("");
     });
   }
 
