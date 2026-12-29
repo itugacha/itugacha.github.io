@@ -290,7 +290,7 @@ function fighter(g,f,x,y,clock){
  if(p=='win')g.translate(0,-Math.abs(Math.sin(clock*5))*3);
  if(pose=='dash'){g.globalAlpha=.3;g.translate(-14,0);put(img);g.translate(14,0);g.globalAlpha=1}
  const top=f==me&&typeof bestRarity=='function'?bestRarity():null,rim=f==me?'#ffc93a':f.trim;
- if(rim){const t=tint(n,art,rim);g.globalAlpha=p=='charge'||p=='win'?1:.75;for(const[u,v]of[[-1,0],[1,0],[0,-1],[0,1]].map(([u,v])=>{const w=/^T\d/.test(f.id)&&HX().px!==0?BLOCK:1.5;return[u*w,v*w]})){g.translate(u,v);put(t);g.translate(-u,-v)}g.globalAlpha=1}
+ if(rim){const t=tint(n,art,rim);g.globalAlpha=p=='charge'||p=='win'?1:.75;for(const[u,v]of[[-1,0],[1,0],[0,-1],[0,1]].map(([u,v])=>{const w=/^T\d/.test(f.id)?BLOCK:1.5;return[u*w,v*w]})){g.translate(u,v);put(t);g.translate(-u,-v)}g.globalAlpha=1}
  put(art);if(p=='hurt'&&f.t>.22){g.globalAlpha=.85;put(silhouette(f,n))}
  g.restore()}
 /* draw an effect cut-out centred at x,y */
@@ -595,7 +595,7 @@ function draw2(){if(!page)return shut();const x=HX(),list=page<0?deals():0;let h
  h=`<h2 class="gtitle">✦ Momo’s Gacha ✦</h2><div class="stall"><canvas id="art" class="shop" width="530" height="269" aria-label="Momo at her stall"></canvas></div>
  <div class="feat">${feat.map((id,k)=>`<span style="--k:${RC[item(id).r]};animation-delay:${k*-.4}s">${pic(id)}</span>`).join('')}</div>
  <div class="wallet"><span>🎟 ${x.tk||0} tickets</span><span>💎 ${save.gems} gems</span></div>${msg}
- <div class="pulls"><button class="pb one" ${x.tk||save.gems>=20?'':'disabled'} onclick="pull(1)">SUMMON x1<small>${x.tk?'1 ticket':'20 gems'}</small></button><button class="pb ten" ${save.gems>=Math.max(0,10-x.tk)*20?'':'disabled'} onclick="pull(10)">SUMMON x10<small>${x.tk>=10?'10 tickets':Math.max(0,10-x.tk)*20+' gems'} · Rare+</small></button></div>
+ <div class="pulls"><button class="pb one" ${x.tk||save.gems>=20?'':'disabled'} onclick="pull(1)">SUMMON x1<small>${x.tk?'1 ticket':'20 gems'}</small></button><button class="pb ten" ${save.gems>=Math.max(0,10-x.tk)*20?'':'disabled'} onclick="pull(10)">SUMMON x10<small>${x.tk>=10?'10 tickets':Math.max(0,10-x.tk)*20+' gems'}, Rare+</small></button></div>
  <div class="pity"><b style="width:${pity/30*100}%"></b><span>Epic or better in ${30-pity} pulls</span></div>
  <div class="rates">${[['S','4%'],['A','12%'],['B','22%'],['U','27%'],['C','35%']].map(([r,v])=>`<span style="--k:${RC[r]}">${RNAME[r]} ${v}</span>`).join('')}</div>
  <p>Duplicates level gear up. Your first pull is the Crimson Greatsword.</p>`}
@@ -791,7 +791,7 @@ const Combat=(()=>{
         if(wind>0){const[x,y]=foeAt(),[x0]=at(195,0),[x1]=at(289,0),bw=x1-x0,[,ty]=at(0,58);
           g.strokeStyle='#ff4d5e';g.lineWidth=4;g.beginPath();g.ellipse(x,at(0,160)[1],bw*.45*(1+Math.sin(clock*16)*.1),bw*.1,0,0,7);g.stroke();
           g.fillStyle='#120b22';g.fillRect(x0-3,ty-3,bw+6,16);g.fillStyle='#2ee6d6';g.fillRect(x0,ty,bw*Math.min(1,dealt/need),10);
-          g.font="11px 'Press Start 2P',monospace";g.textAlign='center';g.fillStyle=clock*6%2<1?'#ff4d5e':'#fff';g.fillText('! '+Sab.intent()+' · BREAK IT '+wind.toFixed(1),x,ty-10)}}}
+          g.font="11px 'Press Start 2P',monospace";g.textAlign='center';g.fillStyle=clock*6%2<1?'#ff4d5e':'#fff';g.fillText('! '+Sab.intent()+', BREAK IT '+wind.toFixed(1),x,ty-10)}}}
   };
   btn.onclick=api.skill;
   addEventListener('keydown',e=>{if(e.code=='Space'&&state=='play'){e.preventDefault();api.skill()}});
@@ -869,9 +869,9 @@ const matchBase=Combat.match;Combat.match=(keys,gain,combo,big)=>{const x=X2(),n
  const R=runs();for(const run of R){Sab.onRun(run);const[r,c]=run[0],t=grid[r][c].t,n2=run.length;len=Math.max(len,n2);
   const cross=R.some(o=>o!==run&&o.some(([y,x])=>run.some(([p,q])=>p==y&&q==x))),m=n2>=5?2.5:cross?2:n2==4?1.6:1;let v,l;
   if(t==0){v=Math.round((20+6*bonus('sword')+10*combo)*m);if(Math.random()<crit){v*=2;crit=0;l='CRIT BURST +'+v}else l='BURST +'+v;score+=v}
-  else if(t==1){v=Math.round((25+10*bonus('helm','chest'))*m);guard+=v;Combat.delay(.6*m);l='SHIELD +'+v+' · SLOW'}
-  else if(t==2){v=Sab.heal(Math.round((20+5*bonus('necklace','ring','boots'))*m));score+=v;n.heal=(n.heal||0)+1;const bad=grid.flat().find(q=>q.lock||q.mark=='hex'||q.mark=='thorn');if(bad){delete bad.lock;delete bad.mark}l='HEAL +'+v+(bad?' · CLEANSE':'')}
-  else if(t==3){mana=Math.min(100,mana+10*m);crit=Math.min(.6,crit+.15*m);l='SURGE · CRIT UP'}
+  else if(t==1){v=Math.round((25+10*bonus('helm','chest'))*m);guard+=v;Combat.delay(.6*m);l='SHIELD +'+v+', SLOW'}
+  else if(t==2){v=Sab.heal(Math.round((20+5*bonus('necklace','ring','boots'))*m));score+=v;n.heal=(n.heal||0)+1;const bad=grid.flat().find(q=>q.lock||q.mark=='hex'||q.mark=='thorn');if(bad){delete bad.lock;delete bad.mark}l='HEAL +'+v+(bad?', CLEANSE':'')}
+  else if(t==3){mana=Math.min(100,mana+10*m);crit=Math.min(.6,crit+.15*m);l='SURGE, CRIT UP'}
   else{v=Math.round(15*m);score+=v;violet=Math.min(100,violet+22*m);n.drain=(n.drain||0)+1;l='REAP +'+v}
   pop(t==1||t==2?78:200,88,l,ICONS[t][0],8)}
  if(feverT>0)score+=Math.round(gain*.5);
@@ -1160,7 +1160,7 @@ const TYPES=[['⚔ Strike','#ff4d5e',['sword'],'Red-flame matches hit harder'],[
 bag=only=>{state='menu';const x=HX(),w=worn();const body=TYPES.map(([name,col,slots,text])=>{const l=GEAR.filter(i=>x.own[i.id]&&slots.includes(i.slot)&&(!only||i.slot==only));return l.length?`<div class="sk"><h3 style="color:${col}">${name}</h3><p>${text}</p><div class="grid">${l.map(i=>`<button class="cell" style="border-color:${RC[i.r]}" onclick="look('${i.id}','${only||''}')" aria-label="${i.name}"><i>LV.${glv(i.id)}</i>${pic(i.id)}<u>${w[i.slot]===i.id?'E':''}</u></button>`).join('')}</div></div>`:''}).join('');
  open2($('full'),`<h2>Gear</h2>${body||'<p>No gear yet. Pull gear from the gacha.</p>'}<div id="info"></div><p><button onclick="${only?'hero()':'shut()'}">Back</button></p>`);motes()};
 let redeemMsg='';
-function redeem(){const v=$('code').value.trim().toUpperCase(),x=X2();if(v!='NEWRELEASE')redeemMsg='That code is not valid.';else if(x.redeemed)redeemMsg='You already used this code.';else{x.redeemed=1;x.tk+=10;keep();jingle([523,659,784,1047]);redeemMsg='10 pull tickets added.'}settings()}
+function redeem(){const v=$('code').value.trim().toUpperCase(),x=X2();if(v!='NEWRELEASE'&&v!='RELEASEDAY')redeemMsg='That code is not valid.';else if(x.redeemed)redeemMsg='You already used this code.';else{x.redeemed=1;x.tk+=10;keep();jingle([523,659,784,1047]);redeemMsg='10 pull tickets added.'}settings()}
 const setB=settings;settings=()=>{setB();ov.querySelector('.card').insertAdjacentHTML('beforeend',`<p>Redeem code</p><input id="code" aria-label="Redeem code" autocapitalize="characters" autocomplete="off" style="font:inherit;width:100%;box-sizing:border-box;padding:10px;text-align:center"><button onclick="redeem()">Redeem</button><p role="status">${redeemMsg}</p>`);redeemMsg=''};
 </script>
 <script>
@@ -1175,7 +1175,7 @@ $('spd').onclick=()=>{const x=HX();x.speed=x.speed==2?1:2;persist()};
 setInterval(()=>{chips.hidden=state!='play';if(chips.hidden)return;$('spd').textContent=(HX().speed==2?2:1)+'x';const p=Combat.pips;$('intent').textContent='Rival: '+(Sab.intent()||'Attack')+(p>4?' NOW':' in '+(4-p+1));
  $('buffs').textContent=[guard?'🛡 '+guard:'',feverT>0?'🔥 '+Math.ceil(feverT)+'s':'',crit?'✦ crit '+Math.round(crit*100)+'%':'',parry?'↩ parry':''].filter(Boolean).join('  ')},200);
 const gearPick=bag;
-bag=only=>{if(only)return gearPick(only);state='menu';const l=load3();open2($('full'),`<h2>Skill bag</h2><p>Equipped ${l.length}/3</p>${Object.entries(POOL).sort((a,b)=>l.includes(b[0])-l.includes(a[0])).map(([k,p])=>`<button class="skillcard" style="border-color:${RC[p[1]]}" onclick="equip('${k}')"><b>${p[0]}</b><span>${RNAME[p[1]]} · ${p[2]} charge · ${p[3]}s</span><span>${p[4]}</span><em>${l.includes(k)?'Unequip':l.length<3?'Equip':'Swap in'}</em></button>`).join('')}<p><button onclick="shut()">Back</button></p>`)};
+bag=only=>{if(only)return gearPick(only);state='menu';const l=load3();open2($('full'),`<h2>Skill bag</h2><p>Equipped ${l.length}/3</p>${Object.entries(POOL).sort((a,b)=>l.includes(b[0])-l.includes(a[0])).map(([k,p])=>`<button class="skillcard" style="border-color:${RC[p[1]]}" onclick="equip('${k}')"><b>${p[0]}</b><span>${RNAME[p[1]]}, ${p[2]} charge, ${p[3]}s</span><span>${p[4]}</span><em>${l.includes(k)?'Unequip':l.length<3?'Equip':'Swap in'}</em></button>`).join('')}<p><button onclick="shut()">Back</button></p>`)};
 function equip(k){const l=load3(),i=l.indexOf(k);if(i>=0)l.splice(i,1);else{if(l.length>2)l.shift();l.push(k)}persist();tone(700,.08);bag()}
 {const c=document.createElement('style');c.textContent=`html,body{overscroll-behavior:none}#board,#wrap{touch-action:none}button{touch-action:manipulation}
 .card button,#full button,#side2 button,#skills button,#ctl button{min-height:44px;border-radius:6px;border:2px solid #2ee6d6;background:#3a1d66;color:#fff;box-shadow:0 3px 0 #000;margin:0}
@@ -1291,7 +1291,7 @@ const PLANS=[['tax'],['brittle','tax'],['clip','brittle','tax'],['tax','clip','b
 function journal(t=0){state='menu';const row=(n,small,text)=>`<div class="jr"><b>${n}</b><small>${small}</small>${text}</div>`;let h;
  if(!t)h='<h3>Board moves</h3>'+row('Match 3','Basic','Gains energy. Cascades build combos worth more.')+row('Match 4','Special','Clears a whole row or column and grays out the rival.')+row('Match 5','Special','Clears every tile of that colour and throws a bubble hex.')+row('L or T shape','Special','Blasts a 3×3 area.')+row('Purple match','Hex','Steals some rival energy.')+row('Ultimate','Full skill meter','A huge hit that also removes curses.')+
   '<h3>Skills (equip 3)</h3>'+Object.entries(POOL).map(([k,p])=>row(p[0],`Match ${need(p)} ${ELN[el(k)][1]} gems, ${p[3]}s cooldown`,p[4])).join('')+row('☠ Hex rival','Full hex meter','Steals 10% of rival energy and delays their charge.');
- else h=STAGES.map((n,i)=>{const f=FOES[n];return(i%5?'':`<h3>${['Goblins Forest','Night Forest','Frostfall Summit','Bone Crypt'][i/5]}</h3>`)+row(`${n}. ${f.name}${f.boss?' ♛':''}`,f.tale,`Finisher: ${f.finisher}<br>${(PLANS[i]||['tax']).map(k=>`• ${ATK[k][0]}: ${ATK[k][1]}`).join('<br>')}${f.k=='bone'?`<br>• ${f.mv}: ${f.tip}`:''}${n>5?'<br>• Starts with a shield':''}${f.boss?'<br>• Boss: enrages at half time':''}`)}).join('');
+ else h=STAGES.map((n,i)=>{const f=FOES[n];return(i%5?'':`<h3>${['Goblins Forest','Night Forest','Frostfall Summit','Bone Crypt'][i/5]}</h3>`)+row(`${n}. ${f.name}${f.boss?' ♛':''}`,f.tale,`Finisher: ${f.finisher}<br>${(PLANS[i]||['tax']).map(k=>`${ATK[k][0]}: ${ATK[k][1]}`).join('<br>')}${f.k=='bone'?`<br>${f.mv}: ${f.tip}`:''}${n>5?'<br>Starts with a shield':''}${f.boss?'<br>Boss: enrages at half time':''}`)}).join('');
  open2($('full'),`<h2>Journal</h2><div class="tabs3"><button class="${t?'':'on'}" onclick="journal(0)">Skills</button><button class="${t?'on':''}" onclick="journal(1)">Enemies</button><button onclick="shut()">Close</button></div>${h}`)}
 {const i=info;info=n=>n=='Journal'?journal():i(n)}
 /* snowy chapter 3 map */
@@ -1469,7 +1469,7 @@ const tw=tower;tower=()=>{armed2=false;tw();const x=data(),full=$('full');
   const o=c.getContext('2d');o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,120,96);o.globalAlpha=n<=x.lab?.3:1;o.imageSmoothingEnabled=false;o.drawImage(s,0,0,120,96)}
  const owned=Object.entries(x.bless).map(([k,v])=>`${B[k][0]} ${v}`).join('<br>')||'None yet';
  const pick=x.pick?`<div class="box"><p>Floor cleared! Choose a blessing</p>${x.pick.map(k=>`<p><button onclick="bless('${k}')">${B[k][0]}<br>${B[k][1]}</button></p>`).join('')}</div>`:'';
- full.querySelector('.tw').insertAdjacentHTML('beforebegin',`${pick}<div class="box"><p>Best floor ${x.best} · Souls ${x.souls} (+${x.souls*3}% energy)</p><p>${owned}</p>${x.lab>=5?`<button id="reb" onclick="rebirth()">Rebirth: gain ${Math.floor(x.lab/5)} souls</button>`:'<p>Clear floor 5 to unlock Rebirth.</p>'}</div>`);
+ full.querySelector('.tw').insertAdjacentHTML('beforebegin',`${pick}<div class="box"><p>Best floor ${x.best}, Souls ${x.souls} (+${x.souls*3}% energy)</p><p>${owned}</p>${x.lab>=5?`<button id="reb" onclick="rebirth()">Rebirth: gain ${Math.floor(x.lab/5)} souls</button>`:'<p>Clear floor 5 to unlock Rebirth.</p>'}</div>`);
  if(x.pick){full.querySelector('.now button').disabled=true;full.scrollTop=0}};
 lab=tower;document.querySelector('.arrow[aria-label="Tower"]').onclick=()=>tower()}
 </script>
@@ -1564,7 +1564,7 @@ setInterval(()=>{const now=performance.now();if(!HX().auto||state!='play'||busy|
 /* journal: tiles that open a detail page */
 const MOVES=[['🔹','Match 3','Gains energy. Cascades build combos worth more.'],['➖','Match 4','Clears a whole row or column and grays out the rival.'],['⭐','Match 5','Clears every tile of that colour and throws a bubble hex.'],['✚','L or T shape','Blasts a 3×3 area.'],['🟣','Purple match','Steals some rival energy.']];
 const skills=()=>[...MOVES.map(([e,n,d],j)=>({k:'mv'+j,e,n,m:'Board move',d})),{k:'ult',n:'Ultimate',m:'Full skill meter',d:'A huge hit that also removes curses.'},{k:'hex',n:'Hex rival',m:'Full hex meter',d:'Steals 10% of rival energy and delays their charge.'},...Object.entries(POOL).map(([k,p])=>({k,n:p[0].slice(p[0].indexOf(' ')+1),m:`${p[7]?'Vex only, ':''}${p[2]} ${p[6]?'hex':'charge'}, ${p[3]}s cooldown`,d:p[4]}))];
-const foes=()=>STAGES.map((n,i)=>{const f=FOES[n];return{f,n:f.name,m:`Stage ${n}, ${['Goblins Forest','Night Forest','Frostfall Summit','Bone Crypt'][i/5|0]}${f.boss?', boss':''}`,d:`<p>${f.tale}</p><p>Finisher: ${f.finisher}</p><p>${(PLANS[i]||['tax']).map(k=>`• ${ATK[k][0]}: ${ATK[k][1]}`).join('<br>')}${f.k=='bone'?`<br>• ${f.mv}: ${f.tip}`:''}${n>5?'<br>• Starts with a shield':''}${f.boss?'<br>• Enrages at half time':''}</p>`}});
+const foes=()=>STAGES.map((n,i)=>{const f=FOES[n];return{f,n:f.name,m:`Stage ${n}, ${['Goblins Forest','Night Forest','Frostfall Summit','Bone Crypt'][i/5|0]}${f.boss?', boss':''}`,d:`<p>${f.tale}</p><p>Finisher: ${f.finisher}</p><p>${(PLANS[i]||['tax']).map(k=>`${ATK[k][0]}: ${ATK[k][1]}`).join('<br>')}${f.k=='bone'?`<br>${f.mv}: ${f.tip}`:''}${n>5?'<br>Starts with a shield':''}${f.boss?'<br>Enrages at half time':''}</p>`}});
 const art=(o,c)=>{const g=c.getContext('2d'),k=o.f.id+'0',im=IMG[k];if(!im||!im.width)return;const[,ax,ay,z=1]=ART[k],q=K*z;g.imageSmoothingEnabled=false;g.translate(50,88);g.drawImage(im,-ax*q,-ay*q,im.width*q,im.height*q)};
 const icon=o=>o.f?'<canvas width="100" height="96"></canvas>':o.k&&skillLogo(o.k)?`<i style='background-image:${skillLogo(o.k)}'></i>`:`<em>${o.e}</em>`;
 journal=(t=0,pick)=>{state='menu';idleAll();const list=t?foes():skills(),o=list[pick];
@@ -1617,7 +1617,7 @@ function cure(){if(I&&I.k=='overload'){say('CLEANSED: +30% BURST','#2ee6d6');sur
 setInterval(()=>{const on=state=='play'&&!(intro>0)&&time>0;items.hidden=state!='play';box.hidden=items.hidden||stage==10||mode=='kn';if(!on)return;surge-=.2;
  if(!I){if(stage!=10&&mode!='kn'&&(wait0-=.2)<=0)begin()}else if((I.t-=.2)<=0)resolve();
  const r=$('arena').getBoundingClientRect();box.style.left=r.left+6+'px';box.style.top=r.top+6+'px';items.style.left=r.left+6+'px';items.style.top=r.bottom-34+'px';
- box.innerHTML=I?`<b>${INFO[I.k][0]} ${Math.ceil(I.t)}s${I.k=='guard'?' · '+Math.max(0,I.hp|0):''}</b><small>${INFO[I.k][1]}</small>`:'<small>Foe is planning</small>'},200);
+ box.innerHTML=I?`<b>${INFO[I.k][0]} ${Math.ceil(I.t)}s${I.k=='guard'?', '+Math.max(0,I.hp|0):''}</b><small>${INFO[I.k][1]}</small>`:'<small>Foe is planning</small>'},200);
 /* consumables */
 const ITEMS={reroll:['🎲','Reroll board',5,()=>fresh()],time:['⏱','+5 seconds',8,()=>time+=5],clean:['✨','Cleanse',8,()=>{Sab.cleanse();cure();grid.flat().forEach(t=>t.lock=false)}]};
 const logo=k=>`<i class="pi" style='background-image:${skillLogo({time:'clock'}[k]||k)}'></i>`;
@@ -1638,7 +1638,7 @@ const la=ladder;ladder=()=>{la();const t=trialOf();ov.querySelector('h2').insert
 document.querySelector('[data-icon=Mail]').onclick=()=>bounty();document.querySelector('[data-icon=Events]').onclick=()=>ladder();
 const aw=award;award=()=>{const first=mode=='adv'&&result>0&&!save.cleared[stage]&&stage%5==0;let h=aw();if(first){save.coins+=chap().rewardCoins;h+=`<p>Chapter reward: ${chap().rewardCoins} gold</p>`}
  if(mode=='trial'&&result>0&&HX().trial!=day()){HX().trial=day();save.coins+=1000;save.gems+=20;h+='<p>Trial reward: 1000 gold, 20 gems</p>'}keep();return h};
-const jn=journal;journal=(t,p)=>{jn(t,p);if(p===undefined)$('full').firstElementChild.insertAdjacentHTML('beforeend',`<p>Best combo x${HX().bestCombo||0} · Stages ${done()}/${STAGES.length} · Tower ${X2().best||X2().lab}</p>`)};
+const jn=journal;journal=(t,p)=>{jn(t,p);if(p===undefined)$('full').firstElementChild.insertAdjacentHTML('beforeend',`<p>Best combo x${HX().bestCombo||0}, Stages ${done()}/${STAGES.length}, Tower ${X2().best||X2().lab}</p>`)};
 const st=start;start=()=>{st();I=null;wait0=5;turn=0;surge=0;if(mode=='trial'&&trial)MODS[trial.mod][1]();paintItems()}}
 
 /* separate music and SFX controls, saved with the game */
@@ -2209,9 +2209,7 @@ function pixels(on){for(const k of KEYS){const r=RAW[k];if(!r)continue;const[im,
    IMG[k]=tw?chunky(im,q,PAL[id]):bake(im,q);ART[k]=[a[0],Math.round(a[1]*q),Math.round(a[2]*q),size/K]}else{IMG[k]=im;ART[k]=a}
   PIXC[k]=IMG[k];for(const t in TINTC)if(t.startsWith(k+'#'))delete TINTC[t]}
  for(const t of [0,1,2,3,4,5,6,7,8])for(const[n,o]of[[15,7],[16,0]]){const k=`T${t}_`;if(ART[k+o]){ART[k+n]=ART[k+o];Object.defineProperty(IMG,k+n,{get:()=>IMG[k+o],configurable:true})}}}
-Promise.all(KEYS.map(k=>{const im=IMG[k];return im&&im.decode?im.decode().then(()=>RAW[k]=[im,ART[k]]).catch(()=>console.warn('[assets] bad frame '+k)):console.warn('[assets] missing frame '+k)})).then(()=>pixels(HX().px!==0));
-const sb=settings;settings=()=>{sb();const b=document.createElement('button');b.className='alt';b.textContent='Enemy pixel art: '+(HX().px!==0?'on':'off');b.onclick=()=>{HX().px=HX().px!==0?0:1;persist();pixels(HX().px!==0);settings()};ov.querySelector('.card').append(b)};
-
+Promise.all(KEYS.map(k=>{const im=IMG[k];return im&&im.decode?im.decode().then(()=>RAW[k]=[im,ART[k]]).catch(()=>console.warn('[assets] bad frame '+k)):console.warn('[assets] missing frame '+k)})).then(()=>pixels(true));
 const boss=(id,name,trim,finisher,tale)=>({id,name,trim,hi:trim,finisher,tale,pace:1,boss:true,k:''});
 FOES[201]=boss(SLOT.undeadBoss,'Undead Zombie Knight','#8ae04a','GRAVE CLEAVE','It does not stay buried.');
 FOES[202]=boss(SLOT.humanBoss,'Sovereign Knight','#ffd23a','JUDGEMENT SLAM','None pass the crown’s gate.');
@@ -2292,7 +2290,7 @@ const[wall,,cv]=t.children,[play,set,exit]=t.querySelectorAll('button');
 for(let n=0;n<3;n++)for(const i of GEAR){const im=new Image();im.alt='';im.src=gearSrc(i);wall.append(im)}
 const k=IMG['k'+FR.win],draw=()=>{cv.width=k.width;cv.height=k.height;cv.getContext('2d').drawImage(k,0,0)};k.complete&&k.width?draw():k.addEventListener('load',draw);
 play.onclick=()=>{const n=document.createElement('div');n.id='devnote';n.setAttribute('role','dialog');n.setAttribute('aria-modal','true');
-n.innerHTML='<div><h2>A quick note</h2><p>This game is still in very early access.</p><p>It’s made by a solo dev, and the whole project so far took 1 month, with some help from AI, used only for fixing some of the code.</p><p>Images are from itch.io.</p><p>This game is inspired by Angry Birds Fight.</p><p>Hope you enjoy! If you do, please share feedback or support me.</p><button disabled>Confirm (5)</button></div>';
+n.innerHTML='<div><h2>A quick note</h2><p>This game is still in very early access.</p><p>It’s made by a solo dev, and the whole project so far took 1 month, with some help from AI, used only for fixing some of the code.</p><p>Images are from itch.io.</p><p>This game is inspired by Angry Birds Fight.</p><p>Hope you enjoy! If you do, please share feedback or support me.</p><p><b>USE CODE RELEASEDAY FOR 10 TICKETS</b></p><button disabled>Confirm (5)</button></div>';
 document.body.append(n);const ok=n.querySelector('button'),end=Date.now()+5000,id=setInterval(()=>{const s=Math.ceil((end-Date.now())/1000);if(s>0)ok.textContent='Confirm ('+s+')';else{clearInterval(id);ok.disabled=false;ok.textContent='Confirm';ok.focus()}},200);
 ok.onclick=()=>{n.remove();t.hidden=true;home()}};set.onclick=()=>settings();exit.onclick=()=>{window.close();t.querySelector('p').hidden=false}}
 </script>
@@ -2373,10 +2371,14 @@ const iris=swap=>{busyT=true;cv.width=Math.ceil(innerWidth/4);cv.height=Math.cei
   if(k<1)return requestAnimationFrame(step);
   if(!open){open=true;t0=undefined;try{swap()}finally{requestAnimationFrame(step)}}else{cv.style.display='none';busyT=false}};requestAnimationFrame(step)};
 let pass=false,back=false,side=100,quiet=0,last=null;
-const css=document.createElement('style');css.textContent='body.menuswipe :is(#hud,#bar,#wrap,#ctl,#meters,#skills,#chips,#items,#auto){visibility:hidden!important}';document.head.append(css);
+const css=document.createElement('style');css.textContent='body.menuswipe :is(#arena,#hud,#bar,#wrap,#ctl,#meters,#skills,#chips,#items,#auto){visibility:hidden!important}';document.head.append(css);
 /* cover = nothing is meant to be behind: stay zoomed past the edges so the screen is never uncovered */
 let swipes=0;const swipe=(el,from,cover,home)=>{const x=home?14:cover?from*.05:from,z=home?1.3:cover?1.2:1;swipes++;document.body.classList.add('menuswipe');
  const a=el.animate([{translate:x+'% 0',scale:z,filter:'blur(14px)'},{translate:x*.12+'% 0',scale:cover?1.04:1,filter:'blur(5px)',offset:.6},{translate:'0 0',scale:1,filter:'blur(0px)'}],{duration:400,easing:'cubic-bezier(.25,.8,.3,1)'});
+ a.onfinish=a.oncancel=()=>{if(!--swipes)document.body.classList.remove('menuswipe')}};
+/* return to home: a plain swipe, left to right */
+const slideHome=el=>{swipes++;document.body.classList.add('menuswipe');
+ const a=el.animate([{translate:'-100% 0',boxShadow:'8px 0 0 #ffd23a'},{translate:'0 0',boxShadow:'8px 0 0 #ffd23a'}],{duration:320,easing:'cubic-bezier(.3,.7,.3,1)'});
  a.onfinish=a.oncancel=()=>{if(!--swipes)document.body.classList.remove('menuswipe')}};
 addEventListener('click',e=>{const b=e.target.closest?.('button');if(!b||pass)return;back=/back|close|home|return/i.test(b.textContent);if(b.matches('[data-icon=Hero],#card'))quiet=performance.now();
  const r=b.getBoundingClientRect();side=r.left+r.width/2<innerWidth/2?-100:100;
@@ -2386,7 +2388,7 @@ addEventListener('click',e=>{const b=e.target.closest?.('button');if(!b||pass)re
 const IDS=['ov','full','side2','amap','hub'],page=id=>id=='full'||id=='side2';let prev='',was='';
 (function watch(){const el=IDS.map($).find(e=>e&&!e.hidden),id=el?el.id:'',k=id+(page(id)?el.querySelector('h2')?.textContent:'');
  if(k!==prev){const home=id=='hub'&&last!==null&&last!='hub';if(id!='ov')last=id;
-  if(home){if(!busyT&&!off())swipe(el,100,true,true)}
+  if(home){if(!busyT&&!off())slideHome(el)}
   else if(prev&&!busyT&&!off()&&performance.now()-quiet>300){
    if(page(id)){swipe(el,back?-100:side,was!='hub')}
    else if(id=='ov'&&was!='ov')el.firstElementChild?.animate([{scale:'.86',opacity:0},{scale:'1.03',opacity:1,offset:.7},{scale:'1',opacity:1}],{duration:240,easing:'ease-out'})}
@@ -2560,6 +2562,102 @@ const base=fighter;fighter=function(g,f,x,y,c){base(g,f,x,y,c);if(f!==me||!amb||
  if(amb){amb.t+=d;if(amb.done===null){amb.size=2.6-1.6*amb.t/1.7;amb.el.lastChild.style.transform=`scale(${amb.size})`;if(amb.size<.7)resolve(false)}else if(amb.t>.9)amb=null}
  /* exactly three per battle, spread across the timer */
  else if(count<3&&time<=total*[.8,.55,.3][count])spring()})(prev)}
+</script>
+<style>
+#side2:has(.shop2){background:radial-gradient(120% 55% at 50% 0,#3d1f78 0,#1a0f38 55%,#0b0718 100%);padding:0 12px}
+#side2 .shop2{display:flex;flex-direction:column;gap:14px;padding-top:calc(10px + env(safe-area-inset-top))}
+#side2 .shop2 p{margin:0}
+.shop2 .top{display:flex;align-items:center;gap:8px}.shop2 .top .coin{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;background:#0c0720;border:2px solid #6d4cc2;border-radius:20px;font-size:10px}
+.shop2 .top .coin:first-of-type{margin-left:auto}
+#side2 .shop2 .top button{font-size:9px;background:#2b1a55;border:2px solid #8a6ae0;padding:8px 12px}
+#side2 .shop2 h2{margin:0;font-size:clamp(17px,5.6vw,24px);color:#ffd45a;text-shadow:0 3px 0 #7a3412,0 0 18px #ffb12e88}
+.shop2 header p{font-size:8px;color:#bda9ee;margin-top:6px!important}
+.shop2 .hero{position:relative;border:3px solid #ffd23a;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #000,0 8px 30px #a45cff66;line-height:0}
+#side2 .shop2 .hero #art{width:100%;border:0;box-shadow:none}
+.shop2 .panel{background:#1b1140;border:2px solid #4d359a;border-radius:10px;padding:12px 10px;box-shadow:inset 0 2px #ffffff14,0 4px 0 #0007}
+.shop2 h3{font-size:9px;margin:0 0 10px;color:#8ff0e6;letter-spacing:1px}
+.shop2 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#side2 .shop2 .cards button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 6px;border:2px solid var(--k);border-radius:8px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--k) 55%,#0000),#120a2c 72%)!important;box-shadow:inset 0 0 0 2px var(--k),0 4px 0 #000!important}
+#side2 .shop2 .cards button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #fff,0 0 16px var(--k)!important;translate:0 -3px}
+.shop2 .cards img{width:44px;height:44px;margin:0}.shop2 .cards span{font-size:6px;color:var(--k);text-shadow:1px 1px #000}
+.shop2 .info{margin-top:10px;font-size:8px;line-height:1.9;min-height:46px;color:#e9defc}.shop2 .info b{display:block;color:var(--k);font-size:9px}
+.shop2 .pity{height:20px;border-radius:10px;border:2px solid #c77dff;overflow:hidden;background:#0a0518}
+.shop2 .pity b{background:linear-gradient(90deg,#7b3fd1,#ff5a9a,#ffd23a)}
+.shop2 .ratebar{display:flex;height:12px;border-radius:6px;overflow:hidden;border:2px solid #000}.shop2 .ratebar i{background:var(--k)}
+.shop2 .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px;font-size:8px;text-align:left}
+.shop2 .legend span{display:flex;justify-content:space-between;color:var(--k)}
+.shop2 .note{font-size:8px;color:#a996d8;line-height:1.9}
+.shop2 .dock{position:sticky;bottom:0;margin:0 -12px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1.25fr;gap:12px;background:linear-gradient(#0b071800,#0b0718 30%)}
+#side2 .shop2 .dock button{position:relative;overflow:hidden;min-height:68px;border:3px solid #fff1c2;border-radius:10px;font-size:11px;text-shadow:2px 2px #000;box-shadow:0 5px 0 #000}
+#side2 .shop2 .dock .one{background:linear-gradient(#a55cff,#4a1f9a)!important}#side2 .shop2 .dock .ten{background:linear-gradient(#ffb52e,#d8364c)!important}
+#side2 .shop2 .dock button:active:not(:disabled){translate:0 4px;box-shadow:0 1px 0 #000}
+#side2 .shop2 .dock button:disabled{filter:grayscale(.8) brightness(.6)}
+.shop2 .dock small{display:block;font-size:8px;margin-top:8px;color:#fff6d8}
+</style>
+<script>
+/* ===== SHOP LAYOUT: presentation only. Prices, odds and pulls unchanged. ===== */
+{let pick=SWORD;const odds=[['S',2],['A',8],['B',20],['U',28],['C',42]],base=draw2;
+const about=()=>{const i=item(pick),lv=HX().own[pick];return`<b>${i.name}</b>${RNAME[i.r]}, ${[['ATK',i.a],['HP',i.h],['DEF',i.d]].filter(a=>a[1]).map(([n,v])=>n+' +'+v).join(' ')}<br>${lv?'Owned, LV.'+lv:'Not owned yet'}`};
+window.featPick=id=>{pick=id;const box=document.querySelector('.shop2 .info');box.style.setProperty('--k',RC[item(id).r]);box.innerHTML=about();document.querySelectorAll('.shop2 .cards button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))};
+draw2=()=>{const top=$('side2').scrollTop;base();if(page>=0)return;const x=X2(),q=x.pity||0,need=Math.max(0,10-x.tk)*20,
+ feat=[SWORD,...['helm','chest','necklace'].map(k=>GEAR.filter(i=>i.slot==k).sort((a,b)=>RANK[b.r]-RANK[a.r])[0].id)],
+ art=document.getElementById('art');
+ $('side2').querySelector('.wrap').innerHTML=`<div class="shop2">
+ <div class="top"><button onclick="side(0)">◀ Home</button><span class="coin">🎟 ${x.tk||0} tickets</span><span class="coin">💎 ${save.gems}</span></div>
+ <header><h2>Momo’s Gacha</h2><p>Summon new gear for Kaia</p></header>
+ <div class="hero"></div>${msg}
+ <section class="panel"><h3>FEATURED GEAR</h3><div class="cards">${feat.map(id=>{const i=item(id);return`<button data-id="${id}" style="--k:${RC[i.r]}" onclick="featPick('${id}')" aria-label="${i.name}" aria-pressed="false">${pic(id)}<span>${RNAME[i.r]}</span></button>`}).join('')}</div><div class="info" aria-live="polite"></div></section>
+ <section class="panel"><h3>EPIC OR BETTER IN ${Math.max(1,50-q)} PULLS</h3><div class="pity"><b style="width:${q*2}%"></b></div></section>
+ <section class="panel"><h3>DROP RATES</h3><div class="ratebar">${odds.map(([r,v])=>`<i style="--k:${RC[r]};flex:${v}"></i>`).join('')}</div><div class="legend">${odds.map(([r,v])=>`<span style="--k:${RC[r]}"><span>${RNAME[r]}</span><span>${v}%</span></span>`).join('')}</div></section>
+ <p class="note">Duplicates level gear up. Your first pull is the Crimson Greatsword.</p>
+ <div class="dock"><button class="one" ${x.tk||save.gems>=20?'':'disabled'} onclick="pull(1)">SUMMON x1<small>${x.tk?'🎟 1 ticket':'💎 20'}</small></button><button class="ten" ${save.gems>=need?'':'disabled'} onclick="pull(10)">SUMMON x10<small>${x.tk>=10?'🎟 10 tickets':(x.tk?'🎟 '+x.tk+' + ':'')+'💎 '+need}, Rare+</small></button></div></div>`;
+ $('side2').querySelector('.hero').append(art);featPick(pick);$('side2').scrollTop=top}}
+</script>
+<style>
+#full:has(#bag.bag2){background:radial-gradient(120% 55% at 50% 0,#3d1f78 0,#1a0f38 55%,#0b0718 100%);padding:0 12px}
+#bag.bag2{display:flex;flex-direction:column;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 0 24px;font-family:'Press Start 2P',monospace}
+#bag.bag2 h2{margin:0;color:#ffd45a;font-size:clamp(18px,6vw,26px);text-shadow:0 3px 0 #7a3412,0 0 18px #ffb12e88;background:none;border:0;box-shadow:none;padding:0}
+#bag2top,#bag.bag2 .top{display:flex;align-items:center;gap:8px}.bag2 .coin{display:flex;align-items:center;min-height:40px;padding:0 10px;background:#0c0720;border:2px solid #6d4cc2;border-radius:20px;font-size:9px;color:#fff6e0}.bag2 .coin:first-of-type{margin-left:auto}
+#full #bag.bag2 button{margin:0;font-family:'Press Start 2P',monospace;color:#fff6e0;background:#2b1a55!important}
+#full #bag.bag2 .top button{font-size:9px;padding:8px 12px}
+.bag2 .loadout{background:#1b1140;border:2px solid #4d359a;border-radius:10px;padding:12px 10px}
+.bag2 h3.lab{margin:0 0 12px!important;font-size:9px;color:#8ff0e6!important}
+.bag2 .slots3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#full #bag.bag2 .slots3 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:88px;padding:8px 2px;font-size:7px;line-height:1.5;box-shadow:inset 0 0 0 3px var(--c),0 4px 0 #000!important}
+#full #bag.bag2 .slots3 button.on{background:#5a2a92!important;box-shadow:inset 0 0 0 3px #ffd23a,0 0 16px #ffd23a88!important}
+.bag2 .slots3 i{font:30px/1 sans-serif;font-style:normal}
+.bag2 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#full #bag.bag2 .tabs button{font-size:8px;min-height:44px;padding:6px 2px}
+#full #bag.bag2 .tabs button[aria-pressed=true]{background:#ffd23a!important;color:#1b1030;text-shadow:none!important}
+.bag2 .list{display:flex;flex-direction:column;gap:12px}
+.bag2 .row{display:grid;grid-template-columns:52px 1fr 76px;align-items:center;gap:10px;padding:10px;border-radius:10px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 26%,#1b1140),#150d32 60%);box-shadow:inset 0 0 0 2px var(--c),0 4px 0 #0007;text-align:left}
+.bag2 .row.in{box-shadow:inset 0 0 0 3px #ffd23a,0 0 14px #ffd23a77}
+.bag2 .tile{width:52px;height:52px;display:grid;place-items:center;background:#0c0720;border:2px solid var(--c);border-radius:8px;font:28px/1 sans-serif;font-style:normal}
+.bag2 .tile .pi{width:32px;height:32px;margin:0;display:block;background-size:contain}
+.bag2 .txt b{display:block;font-size:9px;line-height:1.5;color:#fff}
+.bag2 .txt u{display:inline-block;text-decoration:none;font-size:6px;color:var(--c);margin-top:4px}
+.bag2 .txt span{display:block;font:12px/1.35 sans-serif;color:#d9cdf5;margin:4px 0 6px}
+.bag2 .txt small{display:inline-block;font:11px/1 sans-serif;color:#9fe6ff;background:#0c0720;border-radius:10px;padding:4px 8px;margin:0 4px 2px 0}
+#full #bag.bag2 .row button{font-size:7px;line-height:1.7;min-height:52px;padding:6px 2px}
+#full #bag.bag2 .row button.buy{background:#ffd23a!important;color:#1b1030;text-shadow:none!important}
+#full #bag.bag2 .row button.poor{background:#3a3158!important;color:#b9aed8}
+#full #bag.bag2 .row button.go{background:#1f8f86!important}#full #bag.bag2 .row button.off{background:#8a2f55!important}
+</style>
+<script>
+/* ===== SKILL BAG LAYOUT: presentation only. Equip and buy logic unchanged. ===== */
+{let tab=0;const base=bag;window.bagTab=n=>{tab=n;bag()};
+bag=only=>{const top=$('full').scrollTop;base(only);if(only)return;const root=$('bag');
+ const items=[...root.querySelectorAll('button[onclick^="buyItem"]')].map(b=>{const m=b.textContent.trim().match(/^(.*) \(have (\d+)\): (.*)$/);return{m,icon:b.querySelector('i')?.outerHTML||'',on:b.getAttribute('onclick'),off:b.disabled}});
+ const l=load3(),mine=HX().unl||{},split=n=>{const[i,...w]=POOL[n][0].split(' ');return[i,w.join(' ')]},sab=k=>['reap','sunder','siphon'].includes(k);
+ const row=([k,p])=>{const[icon,name]=split(k),on=l.includes(k),[cur,cost]=PRICE[k]||['gold',0],has=mine[k],can=(cur=='gems'?save.gems:save.coins)>=cost;
+  return`<div class="row${on?' in':''}" style="--c:${RC[p[1]]}"><i class="tile">${icon}</i><div class="txt"><b>${name}</b><u>${RNAME[p[1]]}</u><span>${p[4]}</span><small>${ELN[el(k)][0]} ${need(p)} gems</small><small>⏱ ${p[3]}s</small></div><button class="${has?on?'off':'go':can?'buy':'poor'}" onclick="equip('${k}')">${has?on?'Remove':l[slot]?'Swap in':'Equip':`Buy<br>${fmtN(cost)}<br>${cur}`}</button></div>`};
+ const item=({m,icon,on,off})=>m?`<div class="row" style="--c:#2ee6d6"><i class="tile">${icon}</i><div class="txt"><b>${m[1]}</b><span>You have ${m[2]}</span></div><button class="buy" ${off?'disabled':''} onclick="${on.replace(/"/g,'&quot;')}">Buy<br>${m[3]}</button></div>`:'';
+ root.className='bag2';
+ root.innerHTML=`<div class="top"><button onclick="shut()">◀ Back</button><span class="coin">🪙 ${fmtN(save.coins)}</span><span class="coin">💎 ${fmtN(save.gems)}</span></div><h2>Skill bag</h2>
+ <section class="loadout"><h3 class="lab">LOADOUT ${l.filter(Boolean).length}/3</h3><div class="slots3">${[0,1,2].map(i=>{const k=l[i];return`<button class="${slot==i?'on':''}" style="--c:${k?RC[POOL[k][1]]:'#4d359a'}" onclick="slot=${i};bag()"><i>${k?split(k)[0]:'+'}</i>${k?split(k)[1]:'Empty'}</button>`}).join('')}</div></section>
+ <div class="tabs">${['Skills','Sabotage','Items'].map((t,i)=>`<button aria-pressed="${tab==i}" onclick="bagTab(${i})">${t}</button>`).join('')}</div>
+ <div class="list">${tab==2?items.map(item).join(''):Object.entries(POOL).filter(([k])=>k[0]!='v'&&sab(k)==(tab==1)).map(row).join('')}</div>`;
+ $('full').scrollTop=top}}
 </script>
 <script>/* hidden page view counter (not shown on the page) */(function(){fetch("https://abacus.jasoncameron.dev/hit/itugacha/merge-duel",{keepalive:true}).catch(function(){});})();</script></body></html>
 <!-- HANDOFF NOTES
